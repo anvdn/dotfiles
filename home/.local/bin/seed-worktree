@@ -1,0 +1,59 @@
+#!/bin/sh
+# Seed a new worktree with the local-only files `git worktree add` cannot carry.
+#
+# .vscode/, .claude/ and CLAUDE.local.md are untracked (see .git/info/exclude),
+# so a fresh worktree starts without them: agents running in the worktree lose
+# every personal skill and every repo-specific instruction file.
+#
+# Invoked from the shared post-checkout hook (core.hooksPath). Runs on every
+# checkout, so it only ever fills in files that are missing: an existing
+# worktree keeps whatever it has, and the main checkout is left alone.
+
+# Both paths are normalised through `cd ... && pwd -P`. In a main checkout
+# `--git-common-dir` returns a relative `.git`, so comparing its dirname
+# against the always-absolute `--show-toplevel` would never match and the guard
+# below would never fire.
+main_checkout=$(CDPATH= cd -- "$(dirname "$(git rev-parse --git-common-dir)")" && pwd -P)
+worktree=$(CDPATH= cd -- "$(git rev-parse --show-toplevel)" && pwd -P)
+
+if [ "$main_checkout" = "$worktree" ]; then
+    exit 0
+fi
+
+# .vscode/ is copied, not symlinked: the settings carry python.analysis.extraPaths,
+# which is what makes the workspace copies win. Without them Pylance falls back to
+# the interpreter's editable install -- which hardcodes the main checkout -- making
+# go-to-definition land there instead of the worktree you opened.
+if [ -d "$main_checkout/.vscode" ]; then
+    mkdir -p "$worktree/.vscode"
+    for src in "$main_checkout"/.vscode/*.json; do
+        [ -f "$src" ] || continue
+        dst="$worktree/.vscode/$(basename "$src")"
+        [ -e "$dst" ] || cp "$src" "$dst"
+    done
+fi
+
+# .claude/ is symlinked entry by entry so skills stay single-source: editing a
+# skill in the main checkout takes effect in every worktree immediately.
+#
+# The directory itself is recreated rather than symlinked whole, because the
+# rule that ignores it is a trailing-slash pattern (`.claude/`, in each repo's
+# .git/info/exclude) and those match only a real directory -- a symlink named
+# .claude would show up as untracked.
+if [ -d "$main_checkout/.claude" ]; then
+    mkdir -p "$worktree/.claude"
+    for src in "$main_checkout"/.claude/*; do
+        [ -e "$src" ] || continue
+        dst="$worktree/.claude/$(basename "$src")"
+        [ -e "$dst" ] || [ -L "$dst" ] || ln -s "$src" "$dst"
+    done
+fi
+
+# CLAUDE.local.md is matched by a slash-less ignore pattern, so a symlink is
+# ignored the same way a regular file is.
+if [ -f "$main_checkout/CLAUDE.local.md" ]; then
+    dst="$worktree/CLAUDE.local.md"
+    [ -e "$dst" ] || [ -L "$dst" ] || ln -s "$main_checkout/CLAUDE.local.md" "$dst"
+fi
+
+exit 0

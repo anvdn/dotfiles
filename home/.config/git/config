@@ -1,0 +1,14 @@
+# Shareable machine-wide git settings.
+#
+# Git reads two global config files: this one first, then ~/.gitconfig. Only
+# this one is tracked. Identity, credential helpers and anything else
+# machine-specific or confidential belong in ~/.gitconfig, which stays a plain
+# local file and wins on any key set in both.
+#
+# `git config --global` targets ~/.gitconfig whenever it exists, so it will not
+# write here. Edit this file directly and re-run ./install.sh.
+
+[core]
+	# Point every repository at the shared post-checkout hook, which seeds new
+	# worktrees with the local-only files `git worktree add` cannot carry.
+	hooksPath = ~/.config/git/hooks

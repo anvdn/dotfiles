@@ -1,0 +1,21 @@
+#!/bin/sh
+# Shared post-checkout for every repository on this machine, wired up with:
+#
+#   git config --global core.hooksPath ~/.config/git/hooks
+#
+# Using one global hook rather than a copy in each repo's .git/hooks means a
+# fresh clone is covered with no per-clone setup, and the hook is version
+# controlled.
+"$HOME/.local/bin/seed-worktree" "$@"
+
+# core.hooksPath makes git ignore .git/hooks entirely, so a repo that installs
+# its own hook (pre-commit, husky) would silently stop working. Chain to it.
+#
+# Resolved through --git-common-dir rather than `git rev-parse --git-path
+# hooks/post-checkout`, because --git-path respects core.hooksPath and would
+# hand back this same file, recursing.
+repo_hook="$(git rev-parse --git-common-dir)/hooks/post-checkout"
+[ -x "$repo_hook" ] && exec "$repo_hook" "$@"
+
+# A post-checkout hook's exit status becomes the exit status of git checkout.
+exit 0
