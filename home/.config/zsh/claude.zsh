@@ -1,0 +1,54 @@
+# Routes Claude Code to the right account by launch location: ~/pro uses the
+# work config dir, ~/perso the personal one. CLAUDE_CONFIG_DIR relocates the
+# whole config dir, so each tree gets its own login, settings and history.
+
+# Either launcher runs an optional setup command first, set from ~/.zshrc as an
+# array, e.g. claude_pro_precmd=(some-command --flag). It runs inside the
+# subshell, so anything it exports stays out of the calling shell.
+claude-pro() {
+  (
+    (( $#claude_pro_precmd )) && "${claude_pro_precmd[@]}"
+    CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "$@"
+  )
+}
+
+claude-perso() {
+  (
+    (( $#claude_perso_precmd )) && "${claude_perso_precmd[@]}"
+    CLAUDE_CONFIG_DIR="$HOME/.claude-perso" command claude "$@"
+  )
+}
+
+# Linked worktrees live outside the repo they check out, so routing on $PWD alone
+# would call every worktree ambiguous. --git-common-dir points at the main repo's
+# .git from any worktree, so its parent identifies the tree the cwd belongs to.
+_claude_account_dir() {
+  local common
+  if common=$(git rev-parse --git-common-dir 2>/dev/null); then
+    print -r -- "${${common:A}:h}"
+  else
+    print -r -- "${PWD:A}"
+  fi
+}
+
+claude() {
+  # Already inside a Claude session: respect the parent's account.
+  if [[ -n "$CLAUDE_CONFIG_DIR" || -n "$CLAUDECODE" ]]; then
+    command claude "$@"
+    return
+  fi
+  local origin=$(_claude_account_dir)
+  case "$origin" in
+    "$HOME"/pro|"$HOME"/pro/*)     claude-pro "$@" ;;
+    "$HOME"/perso|"$HOME"/perso/*) claude-perso "$@" ;;
+    *)
+      local where="${PWD:A}"
+      [[ $origin == "${PWD:A}" ]] || where+=" -> $origin"
+      print -u2 "claude: ambiguous location ($where) - no account picked."
+      print -u2 "  cd into ~/pro or ~/perso, or run 'claude-pro' / 'claude-perso' explicitly."
+      return 1
+      ;;
+  esac
+}
+
+alias cc=claude

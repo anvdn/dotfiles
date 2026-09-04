@@ -1,7 +1,7 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.claude/statusline/statusline.sh"
+    "command": "~/.claude-shared/statusline/statusline.sh"
   },
   "theme": "dark",
   "agentPushNotifEnabled": true
