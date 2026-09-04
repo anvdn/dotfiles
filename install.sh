@@ -4,7 +4,7 @@
 #
 # Only leaf *files* are symlinked; every directory along the way is created as a
 # real directory. That matters because the tools configured here keep runtime
-# state next to their config (~/.claude/sessions, ~/.claude/history.jsonl,
+# state next to their config (~/.claude-pro/sessions, ~/.claude-pro/history.jsonl,
 # ~/.config/herdr/herdr-server.log and its sockets). Symlinking a whole
 # directory would make all of that state land inside this git repo. This is the
 # same behaviour as `stow --no-folding`, without the dependency.

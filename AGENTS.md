@@ -4,7 +4,7 @@ Machine-level configuration for my laptops. `home/` mirrors `$HOME`: every file
 under it is symlinked to the same path relative to `$HOME` by `./install.sh`.
 
 Instructions for working *in* this repo live in this file. The global agent
-rules in `home/.claude/AGENTS.md` are content shipped to `$HOME`, not guidance
+rules in `home/.agents/AGENTS.md` are content shipped to `$HOME`, not guidance
 for this repo.
 
 ## What belongs here
@@ -30,7 +30,7 @@ the value.
   register.
 - Only leaf files are linked, and every directory along the way is created as a
   real directory. That is deliberate: the tools configured here keep runtime
-  state beside their config (`~/.claude/sessions`, `~/.config/herdr/*.log` and
+  state beside their config (`~/.claude-pro/sessions`, `~/.config/herdr/*.log` and
   its sockets), and linking a whole directory would land that state inside this
   repo. Do not restructure it into directory links.
 - `./install.sh --dry-run` prints every change without making one. It backs up
