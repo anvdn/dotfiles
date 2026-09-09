@@ -92,5 +92,13 @@ printf '\n%s: %d linked, %d already correct, %d backed up, %d skipped\n' \
     "$($dry_run && echo 'dry run' || echo 'done')" \
     "$n_link" "$n_ok" "$n_backup" "$n_skip"
 
+# Advisory only. Linking is this script's job; installing packages is not, which
+# is what keeps it offline-safe and its --dry-run honest. ./bootstrap.sh does
+# both.
+if [ -f "$DIR/Brewfile" ] && command -v brew >/dev/null &&
+    ! brew bundle check --file "$DIR/Brewfile" >/dev/null 2>&1; then
+    printf '\nnote: Brewfile dependencies are not satisfied; run `brew bundle`\n' >&2
+fi
+
 # A skip leaves the install incomplete, so don't report success.
 [ "$n_skip" -eq 0 ]

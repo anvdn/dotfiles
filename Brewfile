@@ -1,0 +1,4 @@
+# Packages every laptop needs. Apply with `brew bundle` from this directory.
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+brew "herdr"

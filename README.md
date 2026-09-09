@@ -17,8 +17,14 @@ Worktrees are resolved through `git rev-parse --git-common-dir`, so a linked
 worktree parked outside `~/pro` or `~/perso` still routes to the account of the
 repository it belongs to.
 
-**macOS**, with zsh and oh-my-zsh (plus the `zsh-autosuggestions` and
-`zsh-syntax-highlighting` plugins), and Homebrew-installed CLI tools.
+**macOS on Apple Silicon**, with zsh and oh-my-zsh, and Homebrew-installed CLI
+tools. Intel is not supported, so `/opt/homebrew` is assumed wherever a Homebrew
+path has to be written out. The packages every laptop needs are listed in
+`Brewfile`; `brew bundle` installs them. `zsh-autosuggestions` and
+`zsh-syntax-highlighting` come from there rather than from oh-my-zsh: Homebrew
+does not install into `$ZSH/custom/plugins`, so they are sourced by
+`home/.config/zsh/plugins.zsh` and must stay out of `plugins=(...)`, which would
+only warn that it cannot find them.
 
 **Secrets stay in the login keychain.** Nothing here holds a credential; a
 config may name a keychain item, and `secret <name>` reads it.
@@ -26,22 +32,42 @@ config may name a keychain item, and `secret <name>` reads it.
 **Some files stay local and untracked**, because they are machine-specific or
 carry identity:
 
-- `~/.zshrc` - must `source ~/.config/zsh/_source_all_in_order.zsh`.
+- `~/.zshrc` - per-machine `PATH` and aliases. The one thing it owes this repo
+  is `source ~/.config/zsh/_source_all_in_order.zsh`; `bootstrap.sh` appends
+  that line when it is missing and leaves everything else in the file alone.
 - `~/.gitconfig` - name, email, credential helper. Git reads the tracked
   `~/.config/git/config` first and `~/.gitconfig` second, so anything set in
   both is won by the local file.
 
 ## Install
 
+Homebrew and oh-my-zsh come first. Neither is managed by this repo, and
+oh-my-zsh has no formula, so it cannot go in the `Brewfile`.
+
 ```sh
+# Homebrew, if it is not already there: https://brew.sh
+
+# --keep-zshrc matters: without it the installer replaces ~/.zshrc with its
+# own template.
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --keep-zshrc
+
 git clone git@github.com:anvdn/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-./install.sh --dry-run   # print every change, make none
-./install.sh
+./bootstrap.sh --dry-run   # print every change, make none
+./bootstrap.sh             # packages, ~/.zshrc, then install.sh
 ```
 
+`omz.zsh` no-ops when oh-my-zsh is missing, so a skipped install shows up as a
+plain prompt rather than an error.
+
+`bootstrap.sh` is the machine-setup layer: packages, and the one line `~/.zshrc`
+owes this repo. `./install.sh` still runs on its own when only the links need
+refreshing - it installs nothing and touches nothing outside `home/`, which is
+what keeps it working offline, and it warns when the `Brewfile` is unsatisfied.
+Both are idempotent, so re-running either is always safe.
+
 A real file already at a destination is moved to `<name>.bak-<timestamp>`
-rather than deleted. Re-run the script any time; it is idempotent.
+rather than deleted.
 
 ## Layout
 
@@ -66,6 +92,8 @@ unstaged changes nobody made by hand.
 | `home/.config/herdr/` | Terminal multiplexer config |
 | `home/.config/zsh/` | Shell config, sourced in order from `~/.zshrc` |
 | `home/.local/bin/seed-worktree` | Seeds new worktrees with the untracked local files `git worktree add` cannot carry |
+| `Brewfile` | Homebrew packages the config depends on, applied with `brew bundle` |
+| `bootstrap.sh` | New machine: `brew bundle`, point `~/.zshrc` here, then `install.sh` |
 
 ## Contributing to this repo
 
