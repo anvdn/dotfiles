@@ -33,8 +33,11 @@ config may name a keychain item, and `secret <name>` reads it.
 carry identity:
 
 - `~/.zshrc` - per-machine `PATH` and aliases. The one thing it owes this repo
-  is `source ~/.config/zsh/_source_all_in_order.zsh`; `bootstrap.sh` appends
-  that line when it is missing and leaves everything else in the file alone.
+  is a first line reading `[ -f ~/.config/zsh/_source_all_in_order.zsh ] &&
+  source ~/.config/zsh/_source_all_in_order.zsh`; `bootstrap.sh` inserts it
+  whenever line 1 is not exactly that, and leaves the rest of the file alone. It
+  goes first because oh-my-zsh rebuilds `PS1` from scratch, so anything below it
+  that decorates the prompt has to run after it.
 - `~/.gitconfig` - name, email, credential helper. Git reads the tracked
   `~/.config/git/config` first and `~/.gitconfig` second, so anything set in
   both is won by the local file.

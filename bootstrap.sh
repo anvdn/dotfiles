@@ -38,26 +38,41 @@ else
     brew bundle --file "$DIR/Brewfile"
 fi
 
-# ~/.zshrc is untracked on purpose: it carries per-machine PATH and aliases.
-# All it owes this repo is the line that sources the shell config, appended
-# last so plugins.zsh still wraps every widget defined before it.
+# ~/.zshrc is untracked on purpose: it carries per-machine PATH and aliases. All
+# it owes this repo is one line, kept first because omz.zsh rebuilds PS1 from
+# scratch, so anything below it that decorates the prompt has to run after it.
+# Guarded because the path is a symlink into this repo: move the checkout and an
+# unguarded source would error on every new shell.
 zshrc="$HOME/.zshrc"
-source_line='source ~/.config/zsh/_source_all_in_order.zsh'
+source_line='[ -f ~/.config/zsh/_source_all_in_order.zsh ] && source ~/.config/zsh/_source_all_in_order.zsh'
 
-if [ -e "$zshrc" ] && grep -qF '_source_all_in_order.zsh' "$zshrc"; then
-    printf 'ok         .zshrc\n'
+first_line=''
+elsewhere=0
+if [ -f "$zshrc" ]; then
+    first_line="$(head -n 1 "$zshrc")"
+    elsewhere="$(grep -cF '_source_all_in_order.zsh' "$zshrc" || true)"
+fi
+
+if [ "$first_line" = "$source_line" ]; then
+    printf 'ok         ~/.zshrc\n'
+    elsewhere=$((elsewhere - 1))
 elif $dry_run; then
-    printf 'append     .zshrc\n'
-    printf "           would: append '%s'\n" "$source_line"
+    printf 'prepend    ~/.zshrc\n'
+    printf '           would: insert as line 1: %s\n' "$source_line"
 else
-    printf 'append     .zshrc\n'
-    # A file not ending in a newline would otherwise swallow the line onto its
-    # last one. Command substitution strips a trailing newline, so this is
-    # empty exactly when the file already ends in one.
-    if [ -s "$zshrc" ] && [ -n "$(tail -c 1 "$zshrc")" ]; then
-        printf '\n' >>"$zshrc"
+    printf 'prepend    ~/.zshrc\n'
+    tmp="$(mktemp)"
+    printf '%s\n' "$source_line" >"$tmp"
+    if [ -s "$zshrc" ]; then
+        cat "$zshrc" >>"$tmp"
     fi
-    printf '%s\n' "$source_line" >>"$zshrc"
+    # Keeps the file's permissions, and writes through a symlinked ~/.zshrc.
+    cat "$tmp" >"$zshrc"
+    rm -f "$tmp"
+fi
+
+if [ "$elsewhere" -gt 0 ]; then
+    printf '           note: ~/.zshrc sources the shell config further down too; remove that line\n'
 fi
 
 "$DIR/install.sh" "$@"

@@ -48,6 +48,8 @@ run() {
     fi
 }
 
+# Destinations print as ~/<path>: bare, they read like paths inside the repo.
+
 while IFS= read -r -d '' src; do
     rel="${src#"$SRC_ROOT"/}"
     dest="$HOME/$rel"
@@ -55,30 +57,30 @@ while IFS= read -r -d '' src; do
     # Parent must be a real directory. Never create it as a link into the repo.
     parent="$(dirname -- "$dest")"
     if [ ! -d "$parent" ]; then
-        printf 'mkdir      %s/\n' "${parent#"$HOME"/}"
+        printf 'mkdir      ~/%s/\n' "${parent#"$HOME"/}"
         run mkdir -p -- "$parent"
     fi
 
     if [ -L "$dest" ]; then
         # A symlink already: replace it whatever it points at. No content to lose.
         if [ "$(readlink -- "$dest")" = "$src" ]; then
-            printf 'ok         %s\n' "$rel"
+            printf 'ok         ~/%s\n' "$rel"
             n_ok=$((n_ok + 1))
             continue
         fi
     elif [ -d "$dest" ]; then
         # A real directory where a file belongs. Refuse rather than guess.
-        printf 'SKIP       %s (destination is a directory, expected a file)\n' "$rel" >&2
+        printf 'SKIP       ~/%s (destination is a directory, expected a file)\n' "$rel" >&2
         n_skip=$((n_skip + 1))
         continue
     elif [ -e "$dest" ]; then
         # A real file that may have drifted from the tracked copy. Keep a copy.
-        printf 'backup     %s -> %s.bak-%s\n' "$rel" "$rel" "$stamp"
+        printf 'backup     ~/%s -> ~/%s.bak-%s\n' "$rel" "$rel" "$stamp"
         run mv -- "$dest" "$dest.bak-$stamp"
         n_backup=$((n_backup + 1))
     fi
 
-    printf 'link       %s\n' "$rel"
+    printf 'link       ~/%s\n' "$rel"
     run ln -sfn -- "$src" "$dest"
     n_link=$((n_link + 1))
 done < <(find "$SRC_ROOT" \( -type f -o -type l \) ! -name .DS_Store -print0 | LC_ALL=C sort -z)
