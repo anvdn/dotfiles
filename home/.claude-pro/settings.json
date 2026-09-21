@@ -4,5 +4,7 @@
     "command": "~/.claude-shared/statusline/statusline.sh"
   },
   "theme": "dark",
-  "agentPushNotifEnabled": true
+  "includeCoAuthoredBy": false,
+  "agentPushNotifEnabled": true,
+  "skipDangerousModePermissionPrompt": true
 }

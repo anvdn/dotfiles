@@ -8,7 +8,11 @@
 claude-pro() {
   (
     (( $#claude_pro_precmd )) && "${claude_pro_precmd[@]}"
-    CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "$@"
+    if (( $#claude_pro_wrap )); then
+      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" "${claude_pro_wrap[@]}" claude "$@"
+    else
+      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "$@"
+    fi
   )
 }
 
@@ -52,3 +56,4 @@ claude() {
 }
 
 alias cc=claude
+alias ccd="cc --dangerously-skip-permissions"

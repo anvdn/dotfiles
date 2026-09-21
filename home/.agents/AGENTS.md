@@ -1,6 +1,6 @@
 # Global agent instructions
 
 - Never use the em dash "—". Use plain dash "-" instead
-- When writing commit messages, NEVER auto-add your agent name as co-author
+- Never add agent attribution anywhere: no co-author trailers in commit messages, no "Generated with ..." lines in PR descriptions or elsewhere
 - Never commit or push changes unless explicitely asked
 - Never write comments that restate what the adjacent code already makes obvious
