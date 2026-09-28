@@ -2,3 +2,4 @@
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "herdr"
+brew "jq" # Required by the herdr-automatic-rename plugin.

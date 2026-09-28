@@ -1,0 +1,5 @@
+# herdr plugins, one owner/repo per line. Applied by ./bootstrap.sh.
+#
+# Read by this repo, not by herdr: plugins are GitHub repos installed with
+# `herdr plugin install`, and herdr has no manifest of its own to point at.
+qu8n/herdr-automatic-rename

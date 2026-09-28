@@ -57,17 +57,18 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/too
 git clone git@github.com:anvdn/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./bootstrap.sh --dry-run   # print every change, make none
-./bootstrap.sh             # packages, ~/.zshrc, then install.sh
+./bootstrap.sh             # packages, herdr plugins, ~/.zshrc, then install.sh
 ```
 
 `omz.zsh` no-ops when oh-my-zsh is missing, so a skipped install shows up as a
 plain prompt rather than an error.
 
-`bootstrap.sh` is the machine-setup layer: packages, and the one line `~/.zshrc`
-owes this repo. `./install.sh` still runs on its own when only the links need
-refreshing - it installs nothing and touches nothing outside `home/`, which is
-what keeps it working offline, and it warns when the `Brewfile` is unsatisfied.
-Both are idempotent, so re-running either is always safe.
+`bootstrap.sh` is the machine-setup layer: packages, herdr plugins, and the one
+line `~/.zshrc` owes this repo. `./install.sh` still runs on its own when only
+the links need refreshing - it installs nothing and touches nothing outside
+`home/`, which is what keeps it working offline, and it warns when the
+`Brewfile` is unsatisfied. Both are idempotent, so re-running either is always
+safe.
 
 A real file already at a destination is moved to `<name>.bak-<timestamp>`
 rather than deleted.
@@ -96,7 +97,8 @@ unstaged changes nobody made by hand.
 | `home/.config/zsh/` | Shell config, sourced in order from `~/.zshrc` |
 | `home/.local/bin/seed-worktree` | Seeds new worktrees with the untracked local files `git worktree add` cannot carry |
 | `Brewfile` | Homebrew packages the config depends on, applied with `brew bundle` |
-| `bootstrap.sh` | New machine: `brew bundle`, point `~/.zshrc` here, then `install.sh` |
+| `Herdrfile` | herdr plugins, one GitHub `owner/repo` per line, installed by `bootstrap.sh` |
+| `bootstrap.sh` | New machine: `brew bundle`, herdr plugins, point `~/.zshrc` here, then `install.sh` |
 
 ## Contributing to this repo
 

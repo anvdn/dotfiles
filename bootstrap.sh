@@ -38,6 +38,26 @@ else
     brew bundle --file "$DIR/Brewfile"
 fi
 
+# herdr plugins. Not formulae, so brew cannot carry them: each is a GitHub repo
+# that `herdr plugin install` unpacks under ~/.config/herdr/plugins/, the runtime
+# state install.sh keeps out of this checkout. Adding one is a line in Herdrfile
+# and no edit here. Reinstalling in place is a no-op bar the fetch, so there is
+# nothing to check first.
+if [ -f "$DIR/Herdrfile" ]; then
+    while read -r plugin; do
+        printf 'herdr      %s\n' "$plugin"
+        if $dry_run; then
+            printf '           would: herdr plugin install %s --yes\n' "$plugin"
+        # herdr narrates the whole plugin manifest on stderr and reports the
+        # result on stdout, so neither stream alone can be silenced. Hold both
+        # and print them only when something actually went wrong.
+        elif ! out="$(herdr plugin install "$plugin" --yes 2>&1)"; then
+            printf '%s\n' "$out" >&2
+            exit 1
+        fi
+    done < <(grep -vE '^[[:space:]]*(#|$)' "$DIR/Herdrfile")
+fi
+
 # ~/.zshrc is untracked on purpose: it carries per-machine PATH and aliases. All
 # it owes this repo is one line, kept first because omz.zsh rebuilds PS1 from
 # scratch, so anything below it that decorates the prompt has to run after it.
