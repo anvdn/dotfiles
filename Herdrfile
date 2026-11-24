@@ -1,5 +1,8 @@
-# herdr plugins, one owner/repo per line. Applied by ./bootstrap.sh.
+# herdr plugins, one per line. Applied by ./bootstrap.sh.
 #
-# Read by this repo, not by herdr: plugins are GitHub repos installed with
-# `herdr plugin install`, and herdr has no manifest of its own to point at.
+# Read by this repo, not by herdr, which has no manifest of its own to point at.
+# An owner/repo line is a GitHub plugin, installed with `herdr plugin install`.
+# A ./path line is a plugin kept in this repo, registered in place with
+# `herdr plugin link` so edits to it are live without reinstalling.
 qu8n/herdr-automatic-rename
+./herdr-plugins/open-in-vscode

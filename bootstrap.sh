@@ -38,20 +38,26 @@ else
     brew bundle --file "$DIR/Brewfile"
 fi
 
-# herdr plugins. Not formulae, so brew cannot carry them: each is a GitHub repo
+# herdr plugins. Not formulae, so brew cannot carry them: a GitHub one is a repo
 # that `herdr plugin install` unpacks under ~/.config/herdr/plugins/, the runtime
-# state install.sh keeps out of this checkout. Adding one is a line in Herdrfile
-# and no edit here. Reinstalling in place is a no-op bar the fetch, so there is
-# nothing to check first.
+# state install.sh keeps out of this checkout; a ./path one lives in this repo and
+# is linked where it stands. Adding one is a line in Herdrfile and no edit here.
+# Reinstalling or relinking in place is a no-op bar the fetch, so there is nothing
+# to check first.
 if [ -f "$DIR/Herdrfile" ]; then
     while read -r plugin; do
         printf 'herdr      %s\n' "$plugin"
+        if [[ $plugin == ./* ]]; then
+            cmd=(herdr plugin link "$DIR/${plugin#./}")
+        else
+            cmd=(herdr plugin install "$plugin" --yes)
+        fi
         if $dry_run; then
-            printf '           would: herdr plugin install %s --yes\n' "$plugin"
+            printf '           would: %s\n' "${cmd[*]}"
         # herdr narrates the whole plugin manifest on stderr and reports the
         # result on stdout, so neither stream alone can be silenced. Hold both
         # and print them only when something actually went wrong.
-        elif ! out="$(herdr plugin install "$plugin" --yes 2>&1)"; then
+        elif ! out="$("${cmd[@]}" 2>&1)"; then
             printf '%s\n' "$out" >&2
             exit 1
         fi

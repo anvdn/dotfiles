@@ -1,0 +1,12 @@
+id = "open-in-vscode"
+name = "Open in VS Code"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Open a workspace's worktree checkout (or its focused pane's cwd) in VS Code"
+platforms = ["macos"]
+
+[[actions]]
+id = "open"
+title = "Open with VS Code"
+contexts = ["workspace"]
+command = ["bash", "open-in-vscode.sh"]

@@ -97,7 +97,8 @@ unstaged changes nobody made by hand.
 | `home/.config/zsh/` | Shell config, sourced in order from `~/.zshrc` |
 | `home/.local/bin/seed-worktree` | Seeds new worktrees with the untracked local files `git worktree add` cannot carry |
 | `Brewfile` | Homebrew packages the config depends on, applied with `brew bundle` |
-| `Herdrfile` | herdr plugins, one GitHub `owner/repo` per line, installed by `bootstrap.sh` |
+| `Herdrfile` | herdr plugins, one GitHub `owner/repo` or local `./path` per line, applied by `bootstrap.sh` |
+| `herdr-plugins/` | Local herdr plugins, linked in place by `bootstrap.sh` (e.g. "Open with VS Code") |
 | `bootstrap.sh` | New machine: `brew bundle`, herdr plugins, point `~/.zshrc` here, then `install.sh` |
 
 ## Contributing to this repo
