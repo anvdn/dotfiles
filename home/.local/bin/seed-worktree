@@ -56,4 +56,16 @@ if [ -f "$main_checkout/CLAUDE.local.md" ]; then
     [ -e "$dst" ] || [ -L "$dst" ] || ln -s "$main_checkout/CLAUDE.local.md" "$dst"
 fi
 
+# Repo-specific extras: each `seed-worktree.link` value in the repo's own git config
+# is a path (relative to the repo root) symlinked from the main checkout, e.g.
+#   git config --add seed-worktree.link path/to/untracked-local-config.yaml
+# Repo config is shared by every worktree, so this keeps per-repo knowledge out of
+# this script. The path must be ignored by a slash-less or plain-path pattern, or
+# the symlink shows up as untracked.
+git config --get-all seed-worktree.link | while IFS= read -r rel; do
+    [ -e "$main_checkout/$rel" ] && [ -d "$worktree/$(dirname "$rel")" ] || continue
+    dst="$worktree/$rel"
+    [ -e "$dst" ] || [ -L "$dst" ] || ln -s "$main_checkout/$rel" "$dst"
+done
+
 exit 0
