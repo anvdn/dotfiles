@@ -1,0 +1,16 @@
+# The database lives in ~/.local/share/atuin, outside this repo.
+#
+# No sync server is configured: history stays on this machine. It holds work and
+# personal commands alike, so syncing it anywhere is a deliberate choice.
+
+update_check = false
+
+# Enter puts the command on the line to edit or run, like zsh's own Ctrl-R.
+enter_accept = false
+
+style = "compact"
+inline_height = 20
+
+# Ctrl-R inside the search cycles global -> host -> session -> directory; with
+# workspaces on, a git checkout also gets a "this repo" step.
+workspaces = true

@@ -73,6 +73,13 @@ safe.
 A real file already at a destination is moved to `<name>.bak-<timestamp>`
 rather than deleted.
 
+atuin starts with an empty database. To bring the existing zsh history into it,
+run this once per machine; zsh keeps writing `~/.zsh_history` alongside it.
+
+```sh
+atuin import zsh
+```
+
 ## Layout
 
 `home/<path>` links to `$HOME/<path>`. Adding a config takes no edit anywhere:
@@ -92,6 +99,7 @@ unstaged changes nobody made by hand.
 | `home/.agents/AGENTS.md` | Global agent instructions, shared by every account |
 | `home/.claude-pro/`, `home/.claude-perso/` | Per-account Claude Code config; each `CLAUDE.md` just imports `~/.agents/AGENTS.md` |
 | `home/.claude-shared/statusline/` | Status line script shared by both accounts |
+| `home/.config/atuin/` | Shell history search (Ctrl-R); local only, no sync server |
 | `home/.config/git/` | Shared git settings, global ignore, global `post-checkout` hook |
 | `home/.config/herdr/` | Terminal multiplexer config |
 | `home/.config/zsh/` | Shell config, sourced in order from `~/.zshrc` |
