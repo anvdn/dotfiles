@@ -106,7 +106,7 @@ unstaged changes nobody made by hand.
 | `home/.config/ghostty/` | Terminal config; Ghostty itself is in the Brewfile, opened with Hyper+T |
 | `home/.config/herdr/` | Terminal multiplexer config |
 | `home/Library/Application Support/Code/User/keybindings.json` | VS Code keybindings, including the herdr-style `ctrl+shift` tab keys |
-| `home/.config/shortcuts/` | Hand-kept shortcut cheatsheet: `keys` in zsh, `prefix+shift+h` in herdr |
+| `home/.config/shortcuts/` | Hand-kept shortcut cheatsheet: `keys` in zsh, `ctrl+shift+/` in herdr |
 | `home/.config/zsh/` | Shell config, sourced in order from `~/.zshrc` |
 | `home/.local/bin/seed-worktree` | Seeds new worktrees with the untracked local files `git worktree add` cannot carry |
 | `home/.local/bin/herdr-next-tab` | herdr `ctrl+shift+right`: next tab, or a new tab when already on the last |
