@@ -102,8 +102,11 @@ unstaged changes nobody made by hand.
 | `home/.config/atuin/` | Shell history search (Ctrl-R); local only, no sync server |
 | `home/.config/git/` | Shared git settings, global ignore, global `post-checkout` hook |
 | `home/.config/herdr/` | Terminal multiplexer config |
+| `home/Library/Application Support/Code/User/keybindings.json` | VS Code keybindings, including the herdr-style `ctrl+shift` tab keys |
 | `home/.config/zsh/` | Shell config, sourced in order from `~/.zshrc` |
 | `home/.local/bin/seed-worktree` | Seeds new worktrees with the untracked local files `git worktree add` cannot carry |
+| `home/.local/bin/herdr-next-tab` | herdr `ctrl+shift+right`: next tab, or a new tab when already on the last |
+| `home/.local/bin/herdr-open-finder` | herdr `ctrl+shift+f`: open the focused pane's directory in Finder |
 | `Brewfile` | Homebrew packages the config depends on, applied with `brew bundle` |
 | `Herdrfile` | herdr plugins, one GitHub `owner/repo` or local `./path` per line, applied by `bootstrap.sh` |
 | `herdr-plugins/` | Local herdr plugins, linked in place by `bootstrap.sh` (e.g. "Open with VS Code") |

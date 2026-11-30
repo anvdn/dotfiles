@@ -75,6 +75,7 @@ auto_switch = false
 # reload_config = "prefix+shift+r"
 # open_notification_target = "prefix+o"
 # workspace_picker = "prefix+w"
+workspace_picker = ["prefix+w", "ctrl+shift+w"]
 # goto = "prefix+g"
 # new_workspace = "prefix+shift+n"
 # new_worktree = "prefix+shift+g"
@@ -84,19 +85,26 @@ auto_switch = false
 # close_workspace = "prefix+shift+d"
 # previous_workspace = "" # optional, unset by default
 # next_workspace = ""     # optional, unset by default
+previous_workspace = ["prefix+up", "ctrl+shift+up"]
+next_workspace = ["prefix+down", "ctrl+shift+down"]
 # previous_agent = ""     # optional, unset by default
 # next_agent = ""         # optional, unset by default
 # focus_agent = ""        # optional indexed binding, e.g. "prefix+alt+1..9"
 # remote_image_paste = "ctrl+v" # only active in herdr --remote; empty disables raw-key image paste
 # new_tab = "prefix+c"
+new_tab = ["prefix+c", "ctrl+shift+t"]
 # rename_tab = "prefix+shift+t"
 # previous_tab = "prefix+p"
+previous_tab = ["prefix+left", "ctrl+shift+left"]
 # next_tab = "prefix+n"
+next_tab = "prefix+right" # ctrl+shift+right is a [[keys.command]] below
 # move_tab_previous = ""   # optional, e.g. "alt+shift+left" moves the tab toward the front
 # move_tab_next = ""       # optional, e.g. "alt+shift+right" moves the tab toward the back
 # switch_tab = "prefix+1..9"
+switch_tab = ["prefix+1..9", "ctrl+shift+1..9"]
 # switch_workspace = ""   # optional indexed binding, e.g. "prefix+shift+1..9"
 # close_tab = "prefix+shift+x"
+close_tab = ["prefix+shift+x", "ctrl+shift+x"]
 # rename_pane = "prefix+shift+p"
 # edit_scrollback = "prefix+e"
 # focus_pane_left = "prefix+h"
@@ -110,6 +118,7 @@ auto_switch = false
 # split_horizontal = "prefix+minus"
 # close_pane = "prefix+x"
 # zoom = "prefix+z"       # legacy alias: fullscreen
+zoom = ["prefix+z", "ctrl+shift+z"]
 # resize_mode = "prefix+r"
 # resize_pane_left = ""   # optional, e.g. "ctrl+shift+alt+left" resizes without entering resize mode
 # resize_pane_down = ""   # optional, e.g. "ctrl+shift+alt+down"
@@ -148,9 +157,21 @@ auto_switch = false
 
 # Kept last in [keys]: an array-of-tables header closes the [keys] table.
 [[keys.command]]
-key = "prefix+i"
+key = "ctrl+shift+i"
 type = "plugin_action"
 command = "open-in-vscode.open"
+
+# The focused pane's directory in Finder.
+[[keys.command]]
+key = "ctrl+shift+f"
+type = "shell"
+command = "\"$HOME/.local/bin/herdr-open-finder\""
+
+# Next tab, or a new tab when already on the last one.
+[[keys.command]]
+key = "ctrl+shift+right"
+type = "shell"
+command = "\"$HOME/.local/bin/herdr-next-tab\""
 
 # Size of the virtual terminal used when no client is attached.
 # Attached clients always use their own terminal size.

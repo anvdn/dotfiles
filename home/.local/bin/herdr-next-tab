@@ -1,0 +1,34 @@
+#!/bin/sh
+# Focus the next tab in the current herdr space, or open a new one beside it
+# when the focused tab is already the last. Bound to ctrl+shift+right in
+# ~/.config/herdr/config.toml.
+#
+# herdr runs key commands from its server process, whose PATH need not carry
+# Homebrew, hence the explicit jq location.
+set -eu
+PATH=/opt/homebrew/bin:$PATH
+herdr=${HERDR_BIN_PATH:-herdr}
+
+# `tab list` returns every space's tabs in display order, with the one the
+# client is looking at marked focused.
+read -r ws next <<EOF
+$("$herdr" tab list | jq -r '
+    .result.tabs as $all
+    | ($all[] | select(.focused) | .workspace_id) as $ws
+    | [$all[] | select(.workspace_id == $ws)] as $tabs
+    | ($tabs | map(.focused) | index(true)) as $i
+    | "\($ws) \($tabs[$i + 1].tab_id // "")"')
+EOF
+
+if [ -z "${ws:-}" ]; then
+    echo "herdr-next-tab: no focused tab" >&2
+    exit 1
+fi
+
+if [ -n "${next:-}" ]; then
+    exec "$herdr" tab focus "$next"
+fi
+
+# Same directory as the pane being left, like herdr's own new_tab.
+cwd=$("$herdr" pane list --workspace "$ws" | jq -r '[.result.panes[] | select(.focused)][0].cwd // empty')
+exec "$herdr" tab create --workspace "$ws" ${cwd:+--cwd "$cwd"} --focus

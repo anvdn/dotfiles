@@ -1,0 +1,29 @@
+#!/bin/sh
+# Open the focused herdr pane's working directory in Finder. Bound to
+# ctrl+shift+f in ~/.config/herdr/config.toml.
+#
+# herdr runs key commands from its server process, whose PATH need not carry
+# Homebrew, hence the explicit jq location.
+set -eu
+PATH=/opt/homebrew/bin:$PATH
+herdr=${HERDR_BIN_PATH:-herdr}
+
+read -r ws tab <<EOF
+$("$herdr" tab list | jq -r '.result.tabs[] | select(.focused) | "\(.workspace_id) \(.tab_id)"')
+EOF
+
+if [ -z "${tab:-}" ]; then
+    echo "herdr-open-finder: no focused tab" >&2
+    exit 1
+fi
+
+cwd=$("$herdr" pane list --workspace "$ws" | jq -r --arg tab "$tab" '
+    [.result.panes[] | select(.tab_id == $tab)]
+    | (map(select(.focused)) + .)[0].cwd // empty')
+
+if [ -z "$cwd" ] || [ ! -d "$cwd" ]; then
+    echo "herdr-open-finder: no directory for tab $tab" >&2
+    exit 1
+fi
+
+open "$cwd"
