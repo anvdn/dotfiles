@@ -103,6 +103,7 @@ unstaged changes nobody made by hand.
 | `home/.claude-shared/statusline/` | Status line script shared by both accounts |
 | `home/.config/atuin/` | Shell history search (Ctrl-R); local only, no sync server |
 | `home/.config/git/` | Shared git settings, global ignore, global `post-checkout` hook |
+| `home/.config/ghostty/` | Terminal config; Ghostty itself is in the Brewfile, opened with Hyper+T |
 | `home/.config/herdr/` | Terminal multiplexer config |
 | `home/Library/Application Support/Code/User/keybindings.json` | VS Code keybindings, including the herdr-style `ctrl+shift` tab keys |
 | `home/.config/zsh/` | Shell config, sourced in order from `~/.zshrc` |
