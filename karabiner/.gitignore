@@ -1,0 +1,4 @@
+# Runtime state Karabiner keeps beside its config; bootstrap.sh links this
+# whole directory to ~/.config/karabiner.
+automatic_backups/
+assets/

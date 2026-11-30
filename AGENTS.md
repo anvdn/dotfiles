@@ -55,5 +55,9 @@ deliberate lines alone rather than committing the model pick along with them.
   state beside their config (session and history files, `~/.config/herdr/*.log`
   and its sockets), and linking a whole directory would land that state inside
   this repo. Do not restructure it into directory links.
+- The one directory link is `karabiner/`, which `bootstrap.sh` links to
+  `~/.config/karabiner`: Karabiner-Elements stops reloading its config when
+  `karabiner.json` itself is a symlink. Its runtime state is kept out of git by
+  `karabiner/.gitignore`. Do not move it under `home/`.
 - `./install.sh --dry-run` prints every change without making one. It backs up
   any real file it replaces to `<name>.bak-<timestamp>` rather than deleting it.

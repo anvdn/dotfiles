@@ -38,6 +38,53 @@ else
     brew bundle --file "$DIR/Brewfile"
 fi
 
+# Rectangle keeps its settings in the macOS defaults database rather than in a
+# file install.sh could link. Its shortcuts stay at Rectangle's own defaults
+# (ctrl+option+arrows for halves, and so on), so only the settings that differ
+# from a fresh install are written. Each entry is split into words on purpose.
+rectangle_settings=(
+    "alternateDefaultShortcuts -bool true" # Rectangle's shortcut set rather than Spectacle's; skips the first-launch prompt
+    "subsequentExecutionMode -int 1"
+    "allowAnyShortcut -bool true"
+)
+printf 'defaults   com.knollsoft.Rectangle\n'
+for setting in "${rectangle_settings[@]}"; do
+    if $dry_run; then
+        printf '           would: defaults write com.knollsoft.Rectangle %s\n' "$setting"
+    else
+        # shellcheck disable=SC2086
+        defaults write com.knollsoft.Rectangle $setting
+    fi
+done
+
+# Karabiner-Elements watches the ~/.config/karabiner directory and stops noticing
+# edits when karabiner.json itself is a symlink, so unlike everything under home/
+# the directory is linked whole, to karabiner/ here. The runtime state Karabiner
+# writes beside its config is ignored by karabiner/.gitignore.
+karabiner_link="$HOME/.config/karabiner"
+if [ "$(readlink "$karabiner_link" 2>/dev/null)" = "$DIR/karabiner" ]; then
+    printf 'ok         ~/.config/karabiner\n'
+else
+    printf 'link       ~/.config/karabiner\n'
+    if [ -e "$karabiner_link" ] || [ -L "$karabiner_link" ]; then
+        backup="$karabiner_link.bak-$(date +%Y%m%d-%H%M%S)"
+        if $dry_run; then
+            printf '           would: move the existing one to %s\n' "${backup/#$HOME/~}"
+        else
+            printf 'backup     ~/.config/karabiner -> %s\n' "${backup/#$HOME/~}"
+            mv -- "$karabiner_link" "$backup"
+        fi
+    fi
+    if $dry_run; then
+        printf '           would: ln -s %s/karabiner %s\n' "$DIR" "$karabiner_link"
+    else
+        mkdir -p "$HOME/.config"
+        ln -s "$DIR/karabiner" "$karabiner_link"
+        # A running Karabiner keeps watching the directory it found at launch.
+        launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server" 2>/dev/null || true
+    fi
+fi
+
 # herdr plugins. Not formulae, so brew cannot carry them: a GitHub one is a repo
 # that `herdr plugin install` unpacks under ~/.config/herdr/plugins/, the runtime
 # state install.sh keeps out of this checkout; a ./path one lives in this repo and

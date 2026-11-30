@@ -57,15 +57,17 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/too
 git clone git@github.com:anvdn/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./bootstrap.sh --dry-run   # print every change, make none
-./bootstrap.sh             # packages, herdr plugins, ~/.zshrc, then install.sh
+./bootstrap.sh             # packages, herdr plugins, Rectangle, Karabiner, ~/.zshrc, then install.sh
 ```
 
 `omz.zsh` no-ops when oh-my-zsh is missing, so a skipped install shows up as a
 plain prompt rather than an error.
 
-`bootstrap.sh` is the machine-setup layer: packages, herdr plugins, and the one
-line `~/.zshrc` owes this repo. `./install.sh` still runs on its own when only
-the links need refreshing - it installs nothing and touches nothing outside
+`bootstrap.sh` is the machine-setup layer: packages, herdr plugins, the
+Rectangle settings that live in the macOS defaults database rather than in a
+file, the Karabiner directory link, and the one line `~/.zshrc` owes this
+repo. `./install.sh` still runs on its own when only the links need
+refreshing - it installs nothing and touches nothing outside
 `home/`, which is what keeps it working offline, and it warns when the
 `Brewfile` is unsatisfied. Both are idempotent, so re-running either is always
 safe.
@@ -110,7 +112,8 @@ unstaged changes nobody made by hand.
 | `Brewfile` | Homebrew packages the config depends on, applied with `brew bundle` |
 | `Herdrfile` | herdr plugins, one GitHub `owner/repo` or local `./path` per line, applied by `bootstrap.sh` |
 | `herdr-plugins/` | Local herdr plugins, linked in place by `bootstrap.sh` (e.g. "Open with VS Code") |
-| `bootstrap.sh` | New machine: `brew bundle`, herdr plugins, point `~/.zshrc` here, then `install.sh` |
+| `karabiner/` | Karabiner-Elements: Caps Lock as Hyper, Hyper+letter to switch apps, herdr tab keys in Chrome. Linked as a whole directory by `bootstrap.sh`, as Karabiner requires |
+| `bootstrap.sh` | New machine: `brew bundle`, herdr plugins, Rectangle settings, link `karabiner/`, point `~/.zshrc` here, then `install.sh` |
 
 ## Contributing to this repo
 
