@@ -161,6 +161,14 @@ key = "ctrl+shift+i"
 type = "plugin_action"
 command = "open-in-vscode.open"
 
+# Cheatsheet from ~/.config/shortcuts, the same list `keys` prints.
+[[keys.command]]
+key = ["ctrl+shift+/", "ctrl+?"] # one key, ? being shift+/; terminals report it either way
+type = "popup"
+command = "grep -v '^#' \"$HOME/.config/shortcuts/shortcuts.txt\" | less"
+width = "60%"
+height = "60%"
+
 # The focused pane's directory in Finder.
 [[keys.command]]
 key = "ctrl+shift+f"

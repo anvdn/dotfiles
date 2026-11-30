@@ -1,0 +1,45 @@
+# Shortcuts worth remembering, added by hand as I come across them.
+# Not a full reference: `prefix+?` in herdr lists every binding.
+# One per line: tool, keys, what it does. Read with `keys`, add with `keys add`.
+chrome  ctrl+shift+...         same tab keys as herdr: left/right, t, x, 1..9
+
+herdr   ctrl+shift+down        next space (also prefix+down)
+herdr   ctrl+shift+up          previous space (also prefix+up)
+herdr   ctrl+shift+w           space picker (also prefix+w)
+herdr   ctrl+shift+right       next tab, or a new one after the last (prefix+right: next only)
+herdr   ctrl+shift+left        previous tab in the space (also prefix+left)
+herdr   ctrl+shift+1..9        jump to tab N (also prefix+1..9)
+herdr   ctrl+shift+t           new tab (also cmd+t as in Chrome, prefix+c)
+herdr   ctrl+shift+x           close tab (also prefix+shift+x)
+herdr   prefix+x               close pane
+herdr   ctrl+shift+z           zoom pane (also prefix+z)
+herdr   ctrl+shift+i           open the space's checkout in VS Code
+herdr   ctrl+shift+f           open the current directory in Finder
+herdr   ctrl+shift+/           show this list (prefix+? shows every herdr binding)
+
+mac     caps                   hold: Hyper (ctrl+opt+cmd+shift)
+mac     hyper+t                Ghostty
+mac     hyper+v                VS Code
+mac     hyper+b                Chrome
+mac     hyper+s                Slack
+mac     hyper+o                Obsidian
+mac     hyper+l                Claude
+mac     hyper+f                Finder
+mac     cmd+tab                switch app (cmd held, tab again to go further back)
+mac     cmd+backtick           next window of the same app
+mac     cmd+space              Spotlight: open any app by name
+mac     ctrl+cmd+q             lock the screen (caffeinate -i keeps sessions running)
+mac     cmd+shift+c            clipboard history (Maccy)
+
+rect    ctrl+opt+arrows        window to the left/right/top/bottom half
+rect    ctrl+opt+enter         maximize window
+rect    ctrl+opt+cmd+arrows    move the window to the next/previous screen (right/left)
+
+vscode  ctrl+shift+...         same tab keys as herdr: left/right, t (new file), x, 1..9
+vscode  opt+left/right         cursor one word left/right
+vscode  shift+arrows           extend the selection by a character or a line
+vscode  cmd+shift+left/right   select to the start/end of the line
+vscode  cmd+l                  select the line (repeat to add the next one)
+vscode  opt+shift+up/down      copy the line above/below
+
+zsh     ctrl+r                 search history (atuin)
