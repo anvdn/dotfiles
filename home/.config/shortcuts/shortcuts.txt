@@ -19,7 +19,7 @@ herdr   ctrl+shift+/           show this list (prefix+? shows every herdr bindin
 
 mac     caps                   hold: Hyper (ctrl+opt+cmd+shift)
 mac     hyper+t                Ghostty
-mac     hyper+v                VS Code
+mac     hyper+i                VS Code
 mac     hyper+b                Chrome
 mac     hyper+s                Slack
 mac     hyper+o                Obsidian
