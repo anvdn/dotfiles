@@ -1,1 +1,4 @@
 # Ghostty config. Every option and its default: `ghostty +show-config --default --docs`.
+background-opacity = 0.85
+background-blur = 15
+unfocused-split-opacity = 0.5
