@@ -114,7 +114,7 @@ unstaged changes nobody made by hand.
 | `Brewfile` | Homebrew packages the config depends on, applied with `brew bundle` |
 | `Herdrfile` | herdr plugins, one GitHub `owner/repo` or local `./path` per line, applied by `bootstrap.sh` |
 | `herdr-plugins/` | Local herdr plugins, linked in place by `bootstrap.sh` (e.g. "Open with VS Code") |
-| `karabiner/` | Karabiner-Elements: Caps Lock as Hyper, Hyper+letter to switch apps, herdr tab keys in Chrome. Linked as a whole directory by `bootstrap.sh`, as Karabiner requires |
+| `karabiner/` | Karabiner-Elements: Caps Lock as Hyper, Hyper+letter to switch apps, herdr tab keys in Chrome, VS Code's `cmd+p` and `cmd+shift+p` in Obsidian. Linked as a whole directory by `bootstrap.sh`, as Karabiner requires |
 | `bootstrap.sh` | New machine: `brew bundle`, herdr plugins, Rectangle settings, link `karabiner/`, point `~/.zshrc` here, then `install.sh` |
 
 ## Contributing to this repo
