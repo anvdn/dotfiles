@@ -57,9 +57,11 @@ oh-my-zsh has no formula, so it cannot go in the `Brewfile`.
 # oh-my-zsh. Its installer writes its own template over ~/.zshrc, and that
 # template loads oh-my-zsh a second time on top of omz.zsh. --keep-zshrc stops
 # that, but only when a ~/.zshrc already exists, which on a new Mac it does not:
-# hence the touch.
+# hence the touch. --unattended skips the prompt to change the login shell,
+# already zsh on macOS, and the new shell it would start at the end, which can
+# swallow the rest of this block when it is pasted whole.
 touch ~/.zshrc
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --keep-zshrc
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --keep-zshrc --unattended
 
 git clone git@github.com:anvdn/dotfiles.git ~/dotfiles
 cd ~/dotfiles
@@ -81,6 +83,11 @@ safe.
 
 A real file already at a destination is moved to `<name>.bak-<timestamp>`
 rather than deleted.
+
+Karabiner-Elements and Rectangle need macOS permissions that no script can
+grant. Open each once and follow its prompts; Karabiner's
+[installation guide](https://karabiner-elements.pqrs.org/docs/getting-started/installation/)
+walks through its own.
 
 atuin starts with an empty database. To bring the existing zsh history into it,
 run this once per machine; zsh keeps writing `~/.zsh_history` alongside it.
