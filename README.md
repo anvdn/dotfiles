@@ -20,8 +20,10 @@ repository it belongs to.
 **macOS on Apple Silicon**, with zsh and oh-my-zsh, and Homebrew-installed CLI
 tools. Intel is not supported, so `/opt/homebrew` is assumed wherever a Homebrew
 path has to be written out. The packages every laptop needs are listed in
-`Brewfile`; `brew bundle` installs them. `zsh-autosuggestions` and
-`zsh-syntax-highlighting` come from there rather than from oh-my-zsh: Homebrew
+`Brewfile`; `brew bundle` installs them. Homebrew's shellenv is run by
+`home/.config/zsh/brew.zsh` when `brew` is not already on `PATH`, so a new
+machine needs no hand edit to `~/.zprofile`. `zsh-autosuggestions` and
+`zsh-syntax-highlighting` come from the `Brewfile` rather than from oh-my-zsh: Homebrew
 does not install into `$ZSH/custom/plugins`, so they are sourced by
 `home/.config/zsh/plugins.zsh` and must stay out of `plugins=(...)`, which would
 only warn that it cannot find them.
@@ -49,9 +51,13 @@ oh-my-zsh has no formula, so it cannot go in the `Brewfile`.
 
 ```sh
 # Homebrew, if it is not already there: https://brew.sh
+# Skip the shellenv line it asks you to add to ~/.zprofile: brew.zsh does that.
 
-# --keep-zshrc matters: without it the installer replaces ~/.zshrc with its
-# own template.
+# oh-my-zsh. Its installer writes its own template over ~/.zshrc, and that
+# template loads oh-my-zsh a second time on top of omz.zsh. --keep-zshrc stops
+# that, but only when a ~/.zshrc already exists, which on a new Mac it does not:
+# hence the touch.
+touch ~/.zshrc
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --keep-zshrc
 
 git clone git@github.com:anvdn/dotfiles.git ~/dotfiles

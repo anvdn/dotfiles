@@ -26,6 +26,11 @@ case "${1:-}" in
         ;;
 esac
 
+# Right after Homebrew's installer, brew is not on PATH yet: it leaves adding it
+# to the user. home/.config/zsh/brew.zsh does that for every later shell.
+if ! command -v brew >/dev/null && [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv bash)"
+fi
 if ! command -v brew >/dev/null; then
     printf 'error: Homebrew is required, see https://brew.sh\n' >&2
     exit 1
@@ -146,6 +151,13 @@ fi
 
 if [ "$elsewhere" -gt 0 ]; then
     printf '           note: ~/.zshrc sources the shell config further down too; remove that line\n'
+fi
+
+# oh-my-zsh's installer ignores --keep-zshrc when there is no ~/.zshrc yet, the
+# state of a new Mac, and writes its template, which loads oh-my-zsh itself. On
+# top of omz.zsh that loads it twice, the second time after plugins.zsh.
+if [ -f "$zshrc" ] && grep -qE '^[[:space:]]*(source|\.)[[:space:]].*oh-my-zsh\.sh' "$zshrc"; then
+    printf '           note: ~/.zshrc loads oh-my-zsh itself, which omz.zsh already does; remove that line\n'
 fi
 
 "$DIR/install.sh" "$@"
