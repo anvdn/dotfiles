@@ -11,7 +11,8 @@ tooling that has to pick an identity picks it from where the current directory
 sits. `home/.config/zsh/claude.zsh` is the example - it points Claude Code at
 `~/.claude-pro` or `~/.claude-perso` depending on which tree you launched from,
 so each side keeps its own login, settings and history. Launching from anywhere
-else is an error rather than a guess.
+else is an error rather than a guess. On a machine with neither directory there
+is no split to respect, and `claude` runs as plain Claude Code.
 
 Worktrees are resolved through `git rev-parse --git-common-dir`, so a linked
 worktree parked outside `~/pro` or `~/perso` still routes to the account of the

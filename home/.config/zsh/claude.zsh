@@ -53,6 +53,12 @@ claude() {
     "$HOME"/pro|"$HOME"/pro/*)     claude-pro "$@" ;;
     "$HOME"/perso|"$HOME"/perso/*) claude-perso "$@" ;;
     *)
+      # Neither tree exists: a machine that does not split accounts, so there
+      # is nothing to pick between. Plain Claude Code, with its own ~/.claude.
+      if [[ ! -d $HOME/pro && ! -d $HOME/perso ]]; then
+        command claude "$@"
+        return
+      fi
       local where="${PWD:A}"
       [[ $origin == "${PWD:A}" ]] || where+=" -> $origin"
       print -u2 "claude: ambiguous location ($where) - no account picked."
