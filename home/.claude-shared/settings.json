@@ -1,0 +1,7 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude-shared/statusline/statusline.sh"
+  },
+  "attribution": false
+}

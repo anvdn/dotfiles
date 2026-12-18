@@ -2,6 +2,16 @@
 # work config dir, ~/perso the personal one. CLAUDE_CONFIG_DIR relocates the
 # whole config dir, so each tree gets its own login, settings and history.
 
+# Settings every session shares, whichever config dir it runs from, kept in
+# ~/.claude-shared/settings.json. A settings.json cannot include another file,
+# so they go in on the command line - and only when the file is there, since
+# claude exits on a missing --settings file. Sets $reply.
+_claude_shared_settings() {
+  local file=$HOME/.claude-shared/settings.json
+  reply=()
+  [[ -f $file ]] && reply=(--settings "$file")
+}
+
 # Either launcher runs an optional setup command first, set from ~/.zshrc as an
 # array, e.g. claude_pro_precmd=(some-command --flag). It runs inside the
 # subshell, so anything it exports stays out of the calling shell.
@@ -11,14 +21,16 @@
 claude-pro() {
   (
     if [[ -n $claude_bare ]]; then
-      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "$@"
+      _claude_shared_settings
+      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "${reply[@]}" "$@"
       exit
     fi
     (( $#claude_pro_precmd )) && "${claude_pro_precmd[@]}"
+    _claude_shared_settings
     if (( $#claude_pro_wrap )); then
-      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" "${claude_pro_wrap[@]}" claude "$@"
+      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" "${claude_pro_wrap[@]}" claude "${reply[@]}" "$@"
     else
-      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "$@"
+      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "${reply[@]}" "$@"
     fi
   )
 }
@@ -26,7 +38,8 @@ claude-pro() {
 claude-perso() {
   (
     [[ -z $claude_bare ]] && (( $#claude_perso_precmd )) && "${claude_perso_precmd[@]}"
-    CLAUDE_CONFIG_DIR="$HOME/.claude-perso" command claude "$@"
+    _claude_shared_settings
+    CLAUDE_CONFIG_DIR="$HOME/.claude-perso" command claude "${reply[@]}" "$@"
   )
 }
 
@@ -44,8 +57,10 @@ _claude_account_dir() {
 
 claude() {
   # Already inside a Claude session: respect the parent's account.
+  local reply
   if [[ -n "$CLAUDE_CONFIG_DIR" || -n "$CLAUDECODE" ]]; then
-    command claude "$@"
+    _claude_shared_settings
+    command claude "${reply[@]}" "$@"
     return
   fi
   local origin=$(_claude_account_dir)
@@ -56,7 +71,8 @@ claude() {
       # Neither tree exists: a machine that does not split accounts, so there
       # is nothing to pick between. Plain Claude Code, with its own ~/.claude.
       if [[ ! -d $HOME/pro && ! -d $HOME/perso ]]; then
-        command claude "$@"
+        _claude_shared_settings
+        command claude "${reply[@]}" "$@"
         return
       fi
       local where="${PWD:A}"

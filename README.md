@@ -114,6 +114,7 @@ unstaged changes nobody made by hand.
 | --- | --- |
 | `home/.agents/AGENTS.md` | Global agent instructions, shared by every account |
 | `home/.claude-pro/`, `home/.claude-perso/` | Per-account Claude Code config; each `CLAUDE.md` just imports `~/.agents/AGENTS.md` |
+| `home/.claude-shared/settings.json` | Claude Code settings every session gets, whichever account: the status line, no attribution. Passed with `--settings` by `claude.zsh`, since a `settings.json` cannot include another |
 | `home/.claude-shared/statusline/` | Status line script shared by both accounts |
 | `home/.config/atuin/` | Shell history search (Ctrl-R); local only, no sync server |
 | `home/.config/git/` | Shared git settings, global ignore, global `post-checkout` hook |
