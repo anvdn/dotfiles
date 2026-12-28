@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # One-command setup for a new machine: install the Homebrew packages the config
-# depends on, point ~/.zshrc at this repo's shell config, then link the configs.
+# depends on, write the settings that cannot be linked, point ~/.zshrc at this
+# repo's shell config, then link the configs.
 #
 # install.sh deliberately does no package management and touches nothing that is
 # not tracked under home/, which is what keeps it working offline and its
@@ -114,6 +115,20 @@ if [ -f "$DIR/Herdrfile" ]; then
             exit 1
         fi
     done < <(grep -vE '^[[:space:]]*(#|$)' "$DIR/Herdrfile")
+fi
+
+# Without a ~/.gitconfig, `git config --global` writes to ~/.config/git/config,
+# which install.sh links into this repo: a name, email or credential helper set
+# that way would land in a tracked file.
+if [ -e "$HOME/.gitconfig" ]; then
+    printf 'ok         ~/.gitconfig\n'
+else
+    printf 'create     ~/.gitconfig\n'
+    if $dry_run; then
+        printf '           would: create it empty\n'
+    else
+        touch "$HOME/.gitconfig"
+    fi
 fi
 
 # ~/.zshrc is untracked on purpose: it carries per-machine PATH and aliases. All

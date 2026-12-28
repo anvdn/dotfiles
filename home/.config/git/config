@@ -5,8 +5,9 @@
 # machine-specific or confidential belong in ~/.gitconfig, which stays a plain
 # local file and wins on any key set in both.
 #
-# `git config --global` targets ~/.gitconfig whenever it exists, so it will not
-# write here. Edit this file directly and re-run ./install.sh.
+# `git config --global` writes to ~/.gitconfig only when that file exists.
+# Without it, git writes here instead, through the symlink and into the dotfiles
+# repo, so bootstrap.sh creates an empty one. To change this file, edit it.
 
 [core]
 	# Point every repository at the shared post-checkout hook, which seeds new
