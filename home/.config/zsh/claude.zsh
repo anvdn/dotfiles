@@ -12,38 +12,37 @@ _claude_shared_settings() {
   [[ -f $file ]] && reply=(--settings "$file")
 }
 
-# Optional hooks, set from ~/.zshrc as arrays:
+# Optional hooks, set from ~/.zshrc as arrays, for either account:
 #   claude_pro_precmd, claude_perso_precmd   a command to run before claude, e.g.
 #       claude_pro_precmd=(some-command --flag). It runs inside the subshell, so
 #       anything it exports stays out of the calling shell.
-#   claude_pro_wrap                          a command to run claude through.
+#   claude_pro_wrap, claude_perso_wrap       a command to run claude through, such
+#       as a sandbox. README.md has an example.
 #
 # claude_bare=1 skips them, keeping only the account routing: e.g.
 # `claude_bare=1 cc` to tell a wrapper problem from a Claude Code one.
-claude-pro() {
+_claude_launch() {
   (
-    if [[ -n $claude_bare ]]; then
-      _claude_shared_settings
-      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "${reply[@]}" "$@"
-      exit
+    # Prefixed, since a precmd that is a shell function sees these too.
+    local _account=$1 _name
+    local -a _cmd reply
+    shift
+    if [[ -z $claude_bare ]]; then
+      _name=claude_${_account}_precmd _cmd=(${(P)_name})
+      (( $#_cmd )) && "${_cmd[@]}"
     fi
-    (( $#claude_pro_precmd )) && "${claude_pro_precmd[@]}"
     _claude_shared_settings
-    if (( $#claude_pro_wrap )); then
-      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" "${claude_pro_wrap[@]}" claude "${reply[@]}" "$@"
-    else
-      CLAUDE_CONFIG_DIR="$HOME/.claude-pro" command claude "${reply[@]}" "$@"
+    _cmd=(command)
+    if [[ -z $claude_bare ]]; then
+      _name=claude_${_account}_wrap
+      (( ${#${(P)_name}} )) && _cmd=(${(P)_name})
     fi
+    CLAUDE_CONFIG_DIR=$HOME/.claude-$_account "${_cmd[@]}" claude "${reply[@]}" "$@"
   )
 }
 
-claude-perso() {
-  (
-    [[ -z $claude_bare ]] && (( $#claude_perso_precmd )) && "${claude_perso_precmd[@]}"
-    _claude_shared_settings
-    CLAUDE_CONFIG_DIR="$HOME/.claude-perso" command claude "${reply[@]}" "$@"
-  )
-}
+claude-pro() { _claude_launch pro "$@"; }
+claude-perso() { _claude_launch perso "$@"; }
 
 # Linked worktrees live outside the repo they check out, so routing on $PWD alone
 # would call every worktree ambiguous. --git-common-dir points at the main repo's

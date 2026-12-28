@@ -61,7 +61,8 @@ Fork it rather than installing it as is, and look at these first:
 
 - `home/.claude-*/settings.json` turns off the warning Claude Code shows before
   it runs with permission checks disabled, and `claude.zsh` defines `ccd`, an
-  alias that runs it that way. Remove both unless you want them.
+  alias that runs it that way. Remove both, or
+  [run Claude Code in a sandbox](#the-split-is-not-a-security-boundary).
 - `home/.agents/AGENTS.md` holds my instructions to coding agents.
 - `karabiner/karabiner.json` maps Hyper+letter to the apps I use.
 - `Brewfile` and `Herdrfile` list what gets installed.
@@ -113,6 +114,41 @@ pick an account explicitly. The optional hooks are described in
 The status line shows usage limits. To get them it reads Claude Code's own login
 token from the keychain and calls Anthropic's API with it. It also checks GitHub
 for a new version once a day; set `STATUSLINE_CHECK_UPDATES=false` to stop that.
+
+### The split is not a security boundary
+
+`~/pro` and `~/perso` keep accounts apart, not data. Both belong to the same
+macOS user, so an agent started in one can read the other, along with your SSH
+keys. If you keep work and personal files on one laptop, check that your
+employer allows it, and run agents in a sandbox.
+
+[Agent Safehouse](https://agent-safehouse.dev) does this on macOS: an agent gets
+the repo it was started in plus whatever you grant, and most of the rest of your
+home directory is blocked. Once it is installed, set a wrapper per account in
+`~/.zshrc`. This is a minimal starting point:
+
+```sh
+_shared="$HOME/.claude-shared:$HOME/dotfiles/home"
+claude_pro_wrap=(safehouse --env-pass=CLAUDE_CONFIG_DIR --add-dirs-ro="$_shared"
+  --add-dirs="$HOME/.claude-pro:$HOME/dotfiles/home/.claude-pro" --)
+claude_perso_wrap=(safehouse --env-pass=CLAUDE_CONFIG_DIR --add-dirs-ro="$_shared"
+  --add-dirs="$HOME/.claude-perso:$HOME/dotfiles/home/.claude-perso" --)
+```
+
+The sandbox checks where a symlink leads, not where it sits, so the config
+directories need their counterparts in this repo granted too. Add the caches,
+credentials and environment variables your tools need to the account that needs
+them. Whatever you grant is what an agent can reach, so keep one account's
+directories and tokens out of the other's wrapper.
+
+What to know before relying on it:
+
+- The login keychain stays reachable, because Claude Code keeps its login there.
+  That includes anything `secret` can read, and the `gh` login if you use one.
+- An agent that can write to `home/.config/zsh/` can change what your next shell
+  runs, outside the sandbox. The example leaves that directory read-only.
+- On a machine without the split, `claude` does not use a wrapper.
+- Its authors call it a hardening layer, not a perfect security boundary.
 
 ### One git hook directory serves every repo
 
