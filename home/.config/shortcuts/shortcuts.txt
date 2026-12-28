@@ -31,8 +31,8 @@ mac     cmd+space              Spotlight: open any app by name
 mac     ctrl+cmd+q             lock the screen (caffeinate -i keeps sessions running)
 mac     cmd+shift+c            clipboard history (Maccy)
 
-obsidian cmd+p                go to a note by name, as in VS Code (Karabiner; cmd+o natively)
-obsidian cmd+shift+p          command palette, as in VS Code (Karabiner; cmd+p natively)
+obsidian cmd+p                 go to a note by name, as in VS Code (Karabiner; cmd+o natively)
+obsidian cmd+shift+p           command palette, as in VS Code (Karabiner; cmd+p natively)
 
 rect    ctrl+opt+arrows        window to the left/right/top/bottom half
 rect    ctrl+opt+enter         maximize window
@@ -42,7 +42,7 @@ vscode  ctrl+shift+...         same tab keys as herdr: left/right, t (new file),
 vscode  cmd+p                  go to a file by name (same key in Obsidian for notes)
 vscode  cmd+shift+p            command palette (same key in Obsidian and Ghostty)
 vscode  shift+opt+f            format the file (cmd+k cmd+f: only the selection)
-vscode  opt+left/right        cursor one word left/right
+vscode  opt+left/right         cursor one word left/right
 vscode  shift+arrows           extend the selection by a character or a line
 vscode  cmd+shift+left/right   select to the start/end of the line
 vscode  cmd+l                  select the line (repeat to add the next one)

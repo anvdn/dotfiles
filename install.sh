@@ -38,6 +38,7 @@ fi
 
 stamp="$(date +%Y%m%d-%H%M%S)"
 n_link=0 n_ok=0 n_backup=0 n_skip=0
+last_parent=''
 
 # Echo the command in dry-run mode, run it otherwise.
 run() {
@@ -56,10 +57,11 @@ while IFS= read -r -d '' src; do
 
     # Parent must be a real directory. Never create it as a link into the repo.
     parent="$(dirname -- "$dest")"
-    if [ ! -d "$parent" ]; then
+    if [ ! -d "$parent" ] && [ "$parent" != "$last_parent" ]; then
         printf 'mkdir      ~/%s/\n' "${parent#"$HOME"/}"
         run mkdir -p -- "$parent"
     fi
+    last_parent="$parent"
 
     if [ -L "$dest" ]; then
         # A symlink already: replace it whatever it points at. No content to lose.
@@ -99,7 +101,7 @@ printf '\n%s: %d linked, %d already correct, %d backed up, %d skipped\n' \
 # both.
 if [ -f "$DIR/Brewfile" ] && command -v brew >/dev/null &&
     ! brew bundle check --file "$DIR/Brewfile" >/dev/null 2>&1; then
-    printf '\nnote: Brewfile dependencies are not satisfied; run `brew bundle`\n' >&2
+    printf '\nnote: Brewfile dependencies are not satisfied; run ./bootstrap.sh\n' >&2
 fi
 
 # A skip leaves the install incomplete, so don't report success.

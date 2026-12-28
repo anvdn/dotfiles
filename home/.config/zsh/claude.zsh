@@ -12,12 +12,14 @@ _claude_shared_settings() {
   [[ -f $file ]] && reply=(--settings "$file")
 }
 
-# Either launcher runs an optional setup command first, set from ~/.zshrc as an
-# array, e.g. claude_pro_precmd=(some-command --flag). It runs inside the
-# subshell, so anything it exports stays out of the calling shell.
+# Optional hooks, set from ~/.zshrc as arrays:
+#   claude_pro_precmd, claude_perso_precmd   a command to run before claude, e.g.
+#       claude_pro_precmd=(some-command --flag). It runs inside the subshell, so
+#       anything it exports stays out of the calling shell.
+#   claude_pro_wrap                          a command to run claude through.
 #
-# claude_bare=1 skips both, keeping only the account routing: e.g.
-# `claude_bare=1 cc` to tell a sandbox problem from a Claude Code one.
+# claude_bare=1 skips them, keeping only the account routing: e.g.
+# `claude_bare=1 cc` to tell a wrapper problem from a Claude Code one.
 claude-pro() {
   (
     if [[ -n $claude_bare ]]; then

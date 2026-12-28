@@ -1,9 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
+# herdr runs plugins from its server process, whose PATH need not carry
+# Homebrew, where jq comes from.
+PATH=/opt/homebrew/bin:$PATH
 herdr="${HERDR_BIN_PATH:-herdr}"
-mkdir -p "$HERDR_PLUGIN_STATE_DIR"
-printf '%s\n' "${HERDR_PLUGIN_CONTEXT_JSON:-}" > "$HERDR_PLUGIN_STATE_DIR/last-context.json"
 
 ws="${HERDR_WORKSPACE_ID:-}"
 if [ -z "$ws" ]; then
