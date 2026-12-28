@@ -157,9 +157,9 @@ past it with `GIT_CONFIG_GLOBAL=/dev/null pre-commit install`.
 
 [`AGENTS.md`](AGENTS.md) has the rules for changing this repo.
 
-## Credits
+## License
 
-The status line is adapted from
+[MIT](LICENSE). The status line is adapted from
 [ClaudeCodeStatusLine](https://github.com/daniel3303/ClaudeCodeStatusLine) by
 Daniel Oliveira, under the
 [MIT license](home/.claude-shared/statusline/LICENSE).
