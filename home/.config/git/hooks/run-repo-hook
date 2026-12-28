@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run the repo's own version of the hook this was called as.
+#
+# core.hooksPath makes git ignore .git/hooks entirely, so without this every
+# hook a repo installs there would silently stop running. The other hook names in
+# this directory are symlinks to this file. post-checkout is the exception: it
+# has work of its own to do first.
+repo_hook="$(git rev-parse --git-common-dir)/hooks/$(basename "$0")"
+[ -x "$repo_hook" ] && exec "$repo_hook" "$@"
+exit 0

@@ -8,8 +8,8 @@
 # controlled.
 "$HOME/.local/bin/seed-worktree" "$@"
 
-# core.hooksPath makes git ignore .git/hooks entirely, so a repo that installs
-# its own hook (pre-commit, husky) would silently stop working. Chain to it.
+# core.hooksPath makes git ignore .git/hooks entirely, so chain to the repo's own
+# post-checkout. run-repo-hook does the same for the other hooks.
 #
 # Resolved through --git-common-dir rather than `git rev-parse --git-path
 # hooks/post-checkout`, because --git-path respects core.hooksPath and would
