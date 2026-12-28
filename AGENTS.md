@@ -10,7 +10,7 @@ for this repo.
 
 ## What belongs here
 
-Two rules decide it.
+Three rules decide it.
 
 **Nothing specific to a single repo.** Rules, paths and tooling that only make
 sense inside one checkout belong to that checkout: its tracked instructions
@@ -21,8 +21,10 @@ one, and is read by whichever account is running. Nothing here may assume one
 side: no employer-specific or customer-specific paths, no rules that hold for
 only one account's repos.
 
-And no secrets. A config may point at the macOS keychain; it must never carry
-the value.
+**Fit to be public.** Treat every commit, its message and its author email as
+readable by anyone. No secrets: a config may point at the macOS keychain, it
+must never carry the value. No names of employers, customers, internal hosts,
+projects or tickets either, including in comments and examples.
 
 ## Committing
 
@@ -45,6 +47,10 @@ session and says nothing about how the machine is set up - so leave those
 dirty. One file can hold both, as `.claude-*/settings.json` does; stage the
 deliberate lines alone rather than committing the model pick along with them.
 
+Before committing a write-back, read the diff for values that are not fit to be
+public: Claude Code can add permission rules, hooks and paths to
+`settings.json`.
+
 ## Layout
 
 - `home/<path>` links to `$HOME/<path>`. Add a file at the path it should have
@@ -55,6 +61,10 @@ deliberate lines alone rather than committing the model pick along with them.
   state beside their config (session and history files, `~/.config/herdr/*.log`
   and its sockets), and linking a whole directory would land that state inside
   this repo. Do not restructure it into directory links.
+- `home/.config/git/hooks/` has one entry per git hook. All but `post-checkout`
+  are symlinks to `run-repo-hook`, which runs the repo's own hook of that name.
+  Do not add server-side hooks such as `push-to-checkout`: git changes its
+  behaviour when they merely exist.
 - The one directory link is `karabiner/`, which `bootstrap.sh` links to
   `~/.config/karabiner`: Karabiner-Elements stops reloading its config when
   `karabiner.json` itself is a symlink. Its runtime state is kept out of git by
