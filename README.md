@@ -1,15 +1,16 @@
 # dotfiles
 
-My macOS setup: shell, git, terminal, keyboard shortcuts and Claude Code. One
-script takes a new Mac from nothing to configured, and every config file is a
-symlink into this repo, so an edit on either side is the same edit.
+My macOS setup: shell, git, terminal and keyboard shortcuts, plus an opt-in
+setup for a coding agent. One script takes a new Mac from nothing to configured,
+and every config file is a symlink into this repo, so an edit on either side is
+the same edit.
 
 What it sets up:
 
 - **Shell** - zsh with oh-my-zsh, autosuggestions, syntax highlighting, and
   [atuin](https://atuin.sh) for history search on Ctrl-R.
-- **Claude Code** - separate work and personal accounts, picked from the
-  directory you launch it in, plus a shared status line.
+- **Claude Code**, only if you opt in - separate work and personal accounts,
+  picked from the directory you launch it in, plus a shared status line.
 - **Keyboard** - Caps Lock as a Hyper key, Hyper+letter to switch apps, and the
   same tab keys in Chrome, VS Code and the terminal.
 - **Terminal** - [Ghostty](https://ghostty.org) running
@@ -43,6 +44,10 @@ assumed throughout.
    ./bootstrap.sh
    ```
 
+   The first run asks whether to set up each coding agent under `agents/`,
+   which today means Claude Code. Answering no installs none of it.
+   `./bootstrap.sh --with claude` answers ahead of time.
+
 4. Finish what a script cannot do:
 
    - Open Karabiner-Elements and Rectangle once each and grant the permissions
@@ -73,13 +78,16 @@ Fork it rather than installing it as is, and look at these first:
 | Look up a shortcut | `keys`, `keys <word>`, or `ctrl+shift+/` in herdr |
 | Add a shortcut to that list | `keys add` |
 | Add a config file | Put it under `home/` at its path relative to `$HOME`, then `./install.sh` |
-| Add a package | Add it to `Brewfile`, then `./bootstrap.sh` |
+| Add a config file for one agent | The same, under `agents/<name>/home/` |
+| Add a package | Add it to `Brewfile`, or to `agents/<name>/Brewfile`, then `./bootstrap.sh` |
+| Set up a coding agent | `./bootstrap.sh --with claude` |
+| Stop setting one up | `./install.sh --without claude` |
 | Add a herdr plugin | Add it to `Herdrfile`, then `./bootstrap.sh` |
 | Read a secret from the login keychain | `secret <item-name>` |
 | Link an extra untracked file into a repo's new worktrees | In that repo, `git config --add seed-worktree.link <path>` |
 
-Both scripts are safe to re-run. `install.sh` only links files and works
-offline. `bootstrap.sh` also handles packages, plugins and app settings, then
+Both scripts are safe to re-run. `install.sh` only adds and removes links, and
+works offline. `bootstrap.sh` also handles packages, plugins and app settings, then
 runs `install.sh`.
 
 ## How it works
@@ -96,7 +104,24 @@ checkout, so expect unstaged changes nobody made by hand.
 `karabiner/` is the exception. Karabiner stops noticing changes when its config
 file is a symlink, so `bootstrap.sh` links the whole directory.
 
+### Coding agents are opt-in
+
+Everything that only one coding agent needs is in `agents/<name>/`: a `home/`
+tree linked like the top-level one, and a `Brewfile`. Neither is applied until
+the machine opts in with `--with <name>`. The choice is kept in
+`agents/.selected`, which git ignores, so later runs need no flag.
+
+`--without <name>` removes that agent's links. It leaves its packages installed
+and its directories in place, since those hold the agent's own state.
+
+Adding another agent is a new directory under `agents/`, with no edit to either
+script. A shell file at `agents/<name>/home/.config/zsh/agents/<name>.zsh` is
+loaded by every new shell once linked. `home/.agents/AGENTS.md` is not part of
+any agent: it is the one set of instructions each of them is pointed at.
+
 ### Claude Code picks the account from the directory
+
+This is the `claude` agent.
 
 | Launched from | Config directory |
 | --- | --- |
@@ -108,7 +133,7 @@ file is a symlink, so `bootstrap.sh` links the whole directory.
 Each config directory has its own login, settings and history. A git worktree
 counts as being where its main repository is. `claude-pro` and `claude-perso`
 pick an account explicitly. The optional hooks are described in
-[`claude.zsh`](home/.config/zsh/claude.zsh).
+[`claude.zsh`](agents/claude/home/.config/zsh/agents/claude.zsh).
 
 The status line shows usage limits. To get them it reads Claude Code's own login
 token from the keychain and calls Anthropic's API with it. It also checks GitHub
@@ -127,11 +152,12 @@ home directory is blocked. Once it is installed, set a wrapper per account in
 `~/.zshrc`. This is a minimal starting point:
 
 ```sh
-_shared="$HOME/.claude-shared:$HOME/dotfiles/home"
+_claude="$HOME/dotfiles/agents/claude/home"
+_shared="$HOME/.claude-shared:$HOME/dotfiles/home:$_claude"
 claude_pro_wrap=(safehouse --env-pass=CLAUDE_CONFIG_DIR --add-dirs-ro="$_shared"
-  --add-dirs="$HOME/.claude-pro:$HOME/dotfiles/home/.claude-pro" --)
+  --add-dirs="$HOME/.claude-pro:$_claude/.claude-pro" --)
 claude_perso_wrap=(safehouse --env-pass=CLAUDE_CONFIG_DIR --add-dirs-ro="$_shared"
-  --add-dirs="$HOME/.claude-perso:$HOME/dotfiles/home/.claude-perso" --)
+  --add-dirs="$HOME/.claude-perso:$_claude/.claude-perso" --)
 ```
 
 The sandbox checks where a symlink leads, not where it sits, so the config
@@ -144,8 +170,9 @@ What to know before relying on it:
 
 - The login keychain stays reachable, because Claude Code keeps its login there.
   That includes anything `secret` can read, and the `gh` login if you use one.
-- An agent that can write to `home/.config/zsh/` can change what your next shell
-  runs, outside the sandbox. The example leaves that directory read-only.
+- An agent that can write to `home/.config/zsh/`, or to the `.config/zsh/` of an
+  agent's own `home/`, can change what your next shell runs, outside the
+  sandbox. The example leaves both read-only.
 - On a machine without the split, `claude` does not use a wrapper.
 - Its authors call it a hardening layer, not a perfect security boundary.
 
@@ -173,14 +200,17 @@ past it with `GIT_CONFIG_GLOBAL=/dev/null pre-commit install`.
 | Path | What it is |
 | --- | --- |
 | `bootstrap.sh` | Full machine setup |
-| `install.sh` | Links `home/` into `$HOME` |
+| `install.sh` | Links `home/`, and the `home/` of each agent you opted into, into `$HOME` |
 | `Brewfile` | Homebrew packages and apps |
+| `agents/` | One directory per coding agent, applied only on request |
+| `agents/claude/Brewfile` | Claude Code itself |
+| `agents/claude/home/.claude-pro/`, `.claude-perso/` | Claude Code instructions per account |
+| `agents/claude/home/.claude-shared/` | Claude Code settings and status line used by every account |
+| `agents/claude/home/.config/zsh/agents/` | The `claude` shell function that picks the account |
 | `Herdrfile` | herdr plugins, from GitHub or from `herdr-plugins/` |
 | `herdr-plugins/` | herdr plugins kept in this repo |
 | `karabiner/` | Karabiner-Elements config: Hyper key, app keys, per-app remaps |
 | `home/.agents/` | Instructions shared by every coding agent |
-| `home/.claude-pro/`, `home/.claude-perso/` | Claude Code instructions per account |
-| `home/.claude-shared/` | Claude Code settings and status line used by every account |
 | `home/.config/atuin/` | Shell history search, local only |
 | `home/.config/ghostty/` | Terminal appearance |
 | `home/.config/git/` | Shared git settings, global ignore, hooks |
@@ -197,4 +227,4 @@ past it with `GIT_CONFIG_GLOBAL=/dev/null pre-commit install`.
 [MIT](LICENSE). The status line is adapted from
 [ClaudeCodeStatusLine](https://github.com/daniel3303/ClaudeCodeStatusLine) by
 Daniel Oliveira, under the
-[MIT license](home/.claude-shared/statusline/LICENSE).
+[MIT license](agents/claude/home/.claude-shared/statusline/LICENSE).

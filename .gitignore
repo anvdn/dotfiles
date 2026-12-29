@@ -1,2 +1,5 @@
 # MacOS
 .DS_Store
+
+# Which agents this machine opted into; see agents/selection.sh
+agents/.selected

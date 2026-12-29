@@ -11,21 +11,30 @@
 # Homebrew and oh-my-zsh are prerequisites; see README.md.
 #
 # Usage:
-#   ./bootstrap.sh              apply
-#   ./bootstrap.sh --dry-run    print what would happen, change nothing
+#   ./bootstrap.sh                    apply
+#   ./bootstrap.sh --dry-run          print what would happen, change nothing
+#   ./bootstrap.sh --with claude      also set up an agent from agents/, and remember it
+#   ./bootstrap.sh --without claude   stop setting it up, and remove its links
 set -euo pipefail
 
 DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null && pwd -P)"
 
-dry_run=false
-case "${1:-}" in
-    -n | --dry-run) dry_run=true ;;
-    "") ;;
-    *)
-        printf 'usage: %s [-n|--dry-run]\n' "$0" >&2
-        exit 2
-        ;;
-esac
+# shellcheck source=agents/selection.sh
+. "$DIR/agents/selection.sh"
+parse_args "$@"
+
+# A machine with no recorded choice gets asked once. Only a person is asked: a
+# dry run or a piped run goes ahead with no agent, and install.sh says so.
+if ! $agents_chosen && ! $dry_run && [ -t 0 ] && [ -n "$agents_available" ]; then
+    for agent in $agents_available; do
+        printf 'Set up %s on this machine? [y/N] ' "$agent"
+        read -r answer || answer=''
+        case "$answer" in
+            [yY]*) agents_selected="${agents_selected:+$agents_selected }$agent" ;;
+        esac
+    done
+    save_selection
+fi
 
 # Right after Homebrew's installer, brew is not on PATH yet: it leaves adding it
 # to the user. home/.config/zsh/brew.zsh does that for every later shell.
@@ -37,12 +46,15 @@ if ! command -v brew >/dev/null; then
     exit 1
 fi
 
-printf 'brew       bundle\n'
-if $dry_run; then
-    printf '           would: brew bundle --file %s/Brewfile\n' "$DIR"
-else
-    brew bundle --file "$DIR/Brewfile"
-fi
+set_brewfiles
+for brewfile in "${brewfiles[@]}"; do
+    printf 'brew       bundle %s\n' "${brewfile#"$DIR"/}"
+    if $dry_run; then
+        printf '           would: brew bundle --file %s\n' "$brewfile"
+    else
+        brew bundle --file "$brewfile"
+    fi
+done
 
 # Rectangle keeps its settings in the macOS defaults database rather than in a
 # file install.sh could link. Its shortcuts stay at Rectangle's own defaults

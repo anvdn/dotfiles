@@ -2,6 +2,8 @@
 
 Machine-level configuration for my laptops. `home/` mirrors `$HOME`: every file
 under it is symlinked to the same path relative to `$HOME` by `./install.sh`.
+`agents/<name>/home/` does the same for one coding agent, on machines that
+opted into it.
 `README.md` covers the setup and the assumptions it makes.
 
 Instructions for working *in* this repo live in this file. The global agent
@@ -47,8 +49,9 @@ Claude Code's per-account `settings.json` fails that test, so it is not
 tracked. Nearly all Claude Code writes there is a model or effort pick, which
 turns over per session and says nothing about how the machine is set up, and
 it can add permission rules, hooks and paths that are not fit to be public.
-Do not add one under `home/.claude-pro/` or `home/.claude-perso/`. A setting
-every account should inherit goes in `home/.claude-shared/settings.json`,
+Do not add one under `agents/claude/home/.claude-pro/` or its `.claude-perso/`.
+A setting every account should inherit goes in
+`agents/claude/home/.claude-shared/settings.json`,
 which `claude.zsh` passes with `--settings`. A value set there wins over the
 account's own file, so an in-session change to the same key does not stick.
 
@@ -60,6 +63,17 @@ public.
 - `home/<path>` links to `$HOME/<path>`. Add a file at the path it should have
   relative to `$HOME`, then re-run `./install.sh`. There is nothing else to
   register.
+- `agents/<name>/` holds what only one coding agent needs: a `home/` tree linked
+  the same way, and an optional `Brewfile`. It is applied only on a machine that
+  opted in with `--with <name>`, a choice recorded in the untracked
+  `agents/.selected`. Anything that only makes sense with one agent goes there
+  and not under `home/`: the base install has to work with no agent, or with a
+  different one. An agent's shell config goes in its
+  `home/.config/zsh/agents/<name>.zsh`, which `_source_all_in_order.zsh` loads
+  by glob. `home/.agents/` is the opposite case, instructions every agent
+  shares, and stays in the base.
+- `install.sh` removes a link whose file left the repo, and the links of an
+  agent that was opted out of. It never removes a directory or a real file.
 - Only leaf files are linked, and every directory along the way is created as a
   real directory. That is deliberate: the tools configured here keep runtime
   state beside their config (session and history files, `~/.config/herdr/*.log`

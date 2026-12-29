@@ -1,0 +1,3 @@
+# Applied by ./bootstrap.sh on a machine that opted into this agent.
+
+cask "claude-code@latest" # Routed per account by home/.config/zsh/agents/claude.zsh; configs in home/.claude-*/

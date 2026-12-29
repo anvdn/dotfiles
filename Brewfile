@@ -1,4 +1,5 @@
 # Packages every laptop needs. Apply with `brew bundle` from this directory.
+# A coding agent's own packages are in agents/<name>/Brewfile.
 
 # An app installed some other way (its own download, device management) makes
 # its cask fail with "already an App at ...", and that failure stops
@@ -18,4 +19,3 @@ app "karabiner-elements", "Karabiner-Elements" # Caps Lock as Hyper, Hyper+lette
 app "maccy", "Maccy" # Clipboard history on cmd+shift+c; its settings are left at their defaults.
 app "ghostty", "Ghostty" # Terminal; Hyper+T opens it. Config in home/.config/ghostty/
 app "visual-studio-code", "Visual Studio Code" # Hyper+I, the open-in-vscode herdr plugin; keybindings linked from home/Library/
-cask "claude-code@latest" # Routed per account by home/.config/zsh/claude.zsh; configs in home/.claude-*/
