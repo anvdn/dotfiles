@@ -59,9 +59,8 @@ Then open a new terminal.
 
 Fork it rather than installing it as is, and look at these first:
 
-- `home/.claude-*/settings.json` turns off the warning Claude Code shows before
-  it runs with permission checks disabled, and `claude.zsh` defines `ccd`, an
-  alias that runs it that way. Remove both, or
+- `claude.zsh` defines `ccd`, an alias that runs Claude Code with permission
+  checks disabled. Remove it, or
   [run Claude Code in a sandbox](#the-split-is-not-a-security-boundary).
 - `home/.agents/AGENTS.md` holds my instructions to coding agents.
 - `karabiner/karabiner.json` maps Hyper+letter to the apps I use.
@@ -180,7 +179,7 @@ past it with `GIT_CONFIG_GLOBAL=/dev/null pre-commit install`.
 | `herdr-plugins/` | herdr plugins kept in this repo |
 | `karabiner/` | Karabiner-Elements config: Hyper key, app keys, per-app remaps |
 | `home/.agents/` | Instructions shared by every coding agent |
-| `home/.claude-pro/`, `home/.claude-perso/` | Claude Code config per account |
+| `home/.claude-pro/`, `home/.claude-perso/` | Claude Code instructions per account |
 | `home/.claude-shared/` | Claude Code settings and status line used by every account |
 | `home/.config/atuin/` | Shell history search, local only |
 | `home/.config/ghostty/` | Terminal appearance |

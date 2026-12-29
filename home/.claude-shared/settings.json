@@ -3,5 +3,7 @@
     "type": "command",
     "command": "~/.claude-shared/statusline/statusline.sh"
   },
-  "attribution": false
+  "attribution": false,
+  "theme": "dark",
+  "agentPushNotifEnabled": true
 }
