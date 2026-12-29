@@ -136,8 +136,7 @@ pick an account explicitly. The optional hooks are described in
 [`claude.zsh`](agents/claude/home/.config/zsh/agents/claude.zsh).
 
 The status line shows usage limits. To get them it reads Claude Code's own login
-token from the keychain and calls Anthropic's API with it. It also checks GitHub
-for a new version once a day; set `STATUSLINE_CHECK_UPDATES=false` to stop that.
+token from the keychain and calls Anthropic's API with it.
 
 ### The split is not a security boundary
 
@@ -224,7 +223,4 @@ past it with `GIT_CONFIG_GLOBAL=/dev/null pre-commit install`.
 
 ## License
 
-[MIT](LICENSE). The status line is adapted from
-[ClaudeCodeStatusLine](https://github.com/daniel3303/ClaudeCodeStatusLine) by
-Daniel Oliveira, under the
-[MIT license](agents/claude/home/.claude-shared/statusline/LICENSE).
+[MIT](LICENSE).
