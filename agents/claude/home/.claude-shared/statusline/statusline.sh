@@ -1,6 +1,6 @@
 #!/bin/bash
 # Source: https://github.com/daniel3303/ClaudeCodeStatusLine
-# Single line: Model (effort) | dir@branch | tokens (%used) | 5h @reset | 7d @reset | extra
+# Single line: account | Model (effort) | dir@branch | tokens (%used) | 5h @reset | 7d @reset | extra
 
 set -f  # disable globbing
 VERSION="1.4.5"
@@ -55,6 +55,16 @@ usage_color() {
 
 # Resolve config directory: CLAUDE_CONFIG_DIR (set by alias) or default ~/.claude
 claude_config_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+
+# Which account the session runs as, read off the config dir it was launched
+# with: ~/.claude-pro is "pro". Empty for a plain ~/.claude, where there is only
+# one account and nothing to tell apart.
+account="${claude_config_dir%/}"
+account="${account##*/}"
+case "$account" in
+    .claude-?*) account="${account#.claude-}" ;;
+    *)          account="" ;;
+esac
 
 # Return 0 (true) if $1 > $2 using semantic versioning
 version_gt() {
@@ -113,6 +123,14 @@ fi
 
 # ===== Build single-line output =====
 out=""
+if [ -n "$account" ]; then
+    case "$account" in
+        pro)   out+="${blue}" ;;
+        perso) out+="${purple}" ;;
+        *)     out+="${white}" ;;
+    esac
+    out+="${account}${reset} ${dim}|${reset} "
+fi
 out+="${claude_orange}${model_name}${reset} ${dim}(${reset}"
 case "$effort_level" in
     low)    out+="${dim}${effort_level}${reset}" ;;
